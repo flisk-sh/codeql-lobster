@@ -1,11 +1,12 @@
-# Creates the GitHub release for a version tag. It does not publish to the Marketplace:
-# GitHub only allows that from the release page, after accepting the Marketplace terms.
-# See "Releasing" in the README.
+# Creates the GitHub release for a pushed version tag. The Marketplace listing then follows that release by itself.
+#
+# It also runs for a tag without the "v" (such as 1.0.1, which a release made on the release page can create), so
+# such a tag still gets the version check and the tests instead of skipping this workflow.
 name: 🚀 Release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*", "[0-9]*"]
 
 permissions:
   contents: read
@@ -30,7 +31,7 @@ jobs:
             exit 1
           fi
           if [ "$TAG" != "v$version" ]; then
-            echo "Tag $TAG does not match TOOL_VERSION $version (expected v$version)" >&2
+            echo "Tag $TAG does not match TOOL_VERSION $version (expected v$version, with the v)" >&2
             exit 1
           fi
       - name: Run unit tests
