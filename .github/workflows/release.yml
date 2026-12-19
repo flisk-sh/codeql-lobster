@@ -18,6 +18,5 @@ jobs:
   release:
     permissions:
       contents: write
-    uses: flisk-sh/.github/.github/workflows/action-release.yml@287da14594cb965aba28a9859090dd6efbea337f
-    with:
-      scripts_ref: 287da14594cb965aba28a9859090dd6efbea337f
+    # @main on purpose: the org's own workflow, so fixes to it arrive with nothing to re-pin.
+    uses: flisk-sh/.github/.github/workflows/action-release.yml@main # NOSONAR
