@@ -23,13 +23,13 @@ There is no Lobster parser. A lexer skips comments and reads strings, so text in
 
 ## Use it in a repository
 
-Add a job that checks out your repository and runs the action, pinned to a full commit SHA. A tag such as `@v0.2.1` can be moved to other code later, so use the SHA even though the Marketplace's "Use latest version" button offers the tag. Get the SHA of a release with:
+Add a job that checks out your repository and runs the action, pinned to a full commit SHA. A tag can be moved to other code later, so use the SHA even though the Marketplace's "Use latest version" button offers the tag. Get the SHA of the latest release with:
 
 ```bash
-gh api repos/flisk-sh/codeql-lobster/commits/v0.2.1 --jq .sha
+gh api "repos/flisk-sh/codeql-lobster/commits/$(gh release view -R flisk-sh/codeql-lobster --json tagName --jq .tagName)" --jq .sha
 ```
 
-Then pin it, with the version as a comment:
+Then pin it, with that release's tag as a comment:
 
 ```yaml
 name: 🔬 Lobster
@@ -52,7 +52,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: flisk-sh/codeql-lobster@<full commit SHA> # v0.2.1
+      - uses: flisk-sh/codeql-lobster@<full commit SHA> # vX.Y.Z
 ```
 
 Inputs:
@@ -80,11 +80,7 @@ Early. The rule set is small, each rule has tests, and the rules come from the s
 
 ## Releasing
 
-1. Bump `TOOL_VERSION` in `lobster_analyze.py`, and the version in the "Use it in a repository" example, and merge it to `main`.
-2. Tag the merge commit `vX.Y.Z` (the same version, with the `v`) and push the tag. The release workflow checks that the tag matches `TOOL_VERSION`, runs the tests and creates the GitHub release with generated notes. Do not create the release on the release page with a new tag: a tag without the `v` fails that check.
-3. Nothing else. The action is already listed on the GitHub Marketplace, and the listing follows the latest release, so the new version appears there by itself.
-
-Re-running the release workflow for a tag is safe: the create step checks for an existing release and skips it with a notice.
+Releases are automatic. When a merge to `main` changes `lobster_analyze.py` or `action.yml`, 🚀 Release picks the next version from the conventional commits since the last tag (`fix` is a patch, `feat` a minor), writes it into `TOOL_VERSION` in a commit that only the new tag points at, runs the tests, and creates the tag and GitHub release. The Marketplace listing follows the latest release by itself. To choose a bigger version, raise `TOOL_VERSION` on `main`.
 
 ## License
 

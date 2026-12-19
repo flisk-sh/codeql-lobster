@@ -1,56 +1,23 @@
-# Creates the GitHub release for a pushed version tag. The Marketplace listing then follows that release by itself.
-#
-# It also runs for a tag without the "v" (such as 1.0.1, which a release made on the release page can create), so
-# such a tag still gets the version check and the tests instead of skipping this workflow.
+# Releases this action by itself when the code users run changes: see flisk-sh/.github, action-release.yml.
+# The Marketplace page follows the latest release.
 name: 🚀 Release
 
 on:
   push:
-    tags: ["v*", "[0-9]*"]
+    branches: [main]
+    paths:
+      - lobster_analyze.py
+      - action.yml
+      - .github/workflows/release.yml
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  verify:
-    name: 🧪 Verify tag and run tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - name: Check the tag matches TOOL_VERSION
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          version=$(sed -n 's/^TOOL_VERSION = "\(.*\)"$/\1/p' lobster_analyze.py)
-          if [ -z "$version" ]; then
-            echo "TOOL_VERSION not found in lobster_analyze.py" >&2
-            exit 1
-          fi
-          if [ "$TAG" != "v$version" ]; then
-            echo "Tag $TAG does not match TOOL_VERSION $version (expected v$version, with the v)" >&2
-            exit 1
-          fi
-      - name: Run unit tests
-        run: python3 -m unittest discover -s tests -v
-
   release:
-    name: 🚀 Create GitHub release
-    needs: verify
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
     permissions:
       contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - name: Create release with generated notes
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
-        run: python3 scripts/create_release.py
+    uses: flisk-sh/.github/.github/workflows/action-release.yml@287da14594cb965aba28a9859090dd6efbea337f
+    with:
+      scripts_ref: 287da14594cb965aba28a9859090dd6efbea337f
