@@ -21,7 +21,7 @@ COMMAND_FNS = {"launch_subprocess"}
 # ---------------------------------------------------------------------------
 
 TOOL_NAME = "codeql-lobster"
-TOOL_VERSION = "0.2.1"
+TOOL_VERSION = "0.2.3"
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 
 ALL_RULES = {
